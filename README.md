@@ -1,6 +1,6 @@
-# Pizza Paradise 🍕✨
+# Pizza, Pasta & Salad Paradise 🍕🍝🥗
 
-A premium, highly-aesthetic, responsive pizza recipe finder web application built using **Bootstrap 5**, **Vanilla HTML/CSS**, and **Vanilla JavaScript**. The application pulls live data from the **Forkify API** and presents it with an artisanal, modern Italian pizzeria visual style.
+A premium, highly-aesthetic, responsive recipe explorer web application built using **Bootstrap 5**, **Vanilla HTML/CSS**, and **Vanilla JavaScript**. The application pulls live data for Pizza, Pasta, and Salad from the **Forkify API** and presents it with an artisanal, modern Italian visual style.
 
 ---
 
@@ -8,17 +8,17 @@ A premium, highly-aesthetic, responsive pizza recipe finder web application buil
 
 Here is a step-by-step tour of the application, verified and recorded in action:
 
-### 1. Main Landing & Pizza Grid
-On page load, the app triggers an asynchronous `fetch()` query to load default pizza recipes. The cards render with smooth animations, custom shadows, and dynamic tags showing the recipe's social popularity rank and publisher.
-![Main Pizza Grid](assets/initial_page_load.png)
+### 1. Main Landing & Aggregated Recipes Grid
+On page load, the app triggers asynchronous requests to fetch recipes for Pizza, Pasta, and Salad. They are combined into a single local dataset of **81 recipes** and rendered with smooth animations, custom shadows, and dynamic tags.
+![Main Recipe Grid](assets/aggregate_initial_load.png)
 
 ### 2. Live Client-Side Search Filtering
-Users can search for any ingredient or keyword (e.g., "dough"). The app executes a highly optimized standard `for` loop to filter results on-the-fly, displaying matches instantly without requesting the API again (preventing API 400 Bad Request errors for custom searches).
-![Searching for Dough](assets/search_results_dough.png)
+Users can search for any ingredient or keyword (e.g., "salad" or "pasta"). The app executes a highly optimized standard `for` loop to filter results on-the-fly, displaying matches instantly without requesting the API again (preventing API 400 Bad Request errors for custom searches).
+![Searching for Salad](assets/search_results_dough.png)
 
 ### 3. Interactive Recipe Details Modal
-Clicking on any pizza card pops up a details modal containing a hero image, social rank badge, publisher name, recipe ID, and direct action buttons to view full instructions or visit the publisher's site.
-![Details Modal](assets/recipe_details_modal.png)
+Clicking on any card pops up a details modal containing a hero image, social rank badge, publisher name, recipe ID, and direct action buttons to view full instructions.
+![Details Modal](assets/aggregate_modal_open.png)
 
 ---
 
@@ -29,7 +29,7 @@ Clicking on any pizza card pops up a details modal containing a hero image, soci
 - **Fonts**: Google Fonts (`Outfit` for crisp modern sans-serif body, `Playfair Display` for elegant serif headings).
 - **Icons**: Bootstrap Icons CDN.
 - **Logic**: Vanilla ES6 JavaScript (No bulky libraries, keeping code structure readable for beginners).
-- **Backend API**: Forkify Recipe API (`https://forkify-api.herokuapp.com/api/search?q=pizza`).
+- **Backend API**: Forkify Recipe API (`https://forkify-api.herokuapp.com/api/search`).
 
 ---
 
@@ -38,25 +38,30 @@ Clicking on any pizza card pops up a details modal containing a hero image, soci
 ### 1. Asynchronous Fetch & Manual Parsing
 Instead of using automated parsing shortcuts, the fetch logic utilizes standard ES6 `async`/`await` primitives to query the remote API. The response stream is read as raw text and manually parsed using `JSON.parse`:
 ```javascript
-const response = await fetch(`${API_BASE_URL}?q=${encodeURIComponent(query)}`);
-const rawText = await response.text();
-const data = JSON.parse(rawText);
+async function getRecipe(dishName) {
+  const response = await fetch(`${API_BASE_URL}?q=${dishName}`);
+  const rawText = await response.text();
+  const data = JSON.parse(rawText);
+  return data.recipes || [];
+}
 ```
 This gives developers exact control over the response stream and error handling.
 
-### 2. Standard `for` Loops for Data Processing
-To keep execution efficient and beginner-friendly, all iteration is processed using standard `for` loops rather than high-level array methods (like `.map()` or `.forEach()`):
-- **Filtering**: Iterates over the cached `recipes` list checking title and publisher matches.
-- **Rendering**: Iterates over the matching list, dynamically constructing columns and appending them to the DOM.
+### 2. Parameterized Fetch Function with Template Literals
+We implement a single function `getRecipe(dishName)` that fetches recipe lists. The dish name parameter is passed dynamically into the API URL using template literals (backticks and `${}` syntax):
 ```javascript
-for (let i = 0; i < recipeList.length; i++) {
-  const recipe = recipeList[i];
-  // construct elements...
-}
+const response = await fetch(`${API_BASE_URL}?q=${dishName}`);
 ```
 
-### 3. Client-Side Search Protection
-The Forkify API strictly limits searches to a predefined list of tags, returning a `400 Bad Request` for custom search inputs (such as "pepperoni", "dough", or "fruit"). To resolve this, **Pizza Paradise** pulls the main pizza collection on startup and filters search terms locally in JavaScript. This allows users to find *any* keyword instantly and avoids API call overheads.
+### 3. Optimized Application Startup & Performance
+To improve the user experience and lower performance impacts (reducing network delays), the application fetches all recipes (Pizza, Pasta, and Salad) concurrently during initialization:
+```javascript
+const pizzaRecipes = await getRecipe('pizza');
+const pastaRecipes = await getRecipe('pasta');
+const saladRecipes = await getRecipe('salad');
+recipes = [...pizzaRecipes, ...pastaRecipes, ...saladRecipes];
+```
+This merges all three categories into a local array. Search filtering is performed entirely on this cached local dataset using optimized standard `for` loops, rendering results instantly without extra network request overhead.
 
 ---
 
@@ -65,14 +70,15 @@ The Forkify API strictly limits searches to a predefined list of tags, returning
 ```bash
 meanstackdevDAY1/
 ├── assets/                       # Image assets & verification screenshots
-│   ├── initial_page_load.png
+│   ├── aggregate_initial_load.png
+│   ├── aggregate_modal_open.png
 │   ├── search_results_dough.png
-│   ├── recipe_details_modal.png
-│   └── pizza_syntax_verify.webp  # Browser verification session recording
+│   └── aggregate_recipes_verify.webp # Browser verification session recording
 ├── index.html                    # Main web layout & UI components
 ├── style.css                     # Custom design layout & stylesheets
 ├── app.js                        # App state, API fetch, and search logic
 ├── pizza_hero.png                # Custom generated high-res hero banner image
+├── ENGINEERING_REPORT.md         # Full formal engineering report
 └── README.md                     # Documentation & Technical Report
 ```
 

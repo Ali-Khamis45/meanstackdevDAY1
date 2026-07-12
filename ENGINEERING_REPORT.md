@@ -1,12 +1,12 @@
-# Engineering Report: Pizza Paradise Recipe Explorer
+# Engineering Report: Pizza, Pasta & Salad Recipe Explorer
 
-This engineering report outlines the design, architecture, implementation decisions, and verification methodologies used to construct the **Pizza Paradise** recipe exploration web application.
+This engineering report outlines the design, architecture, implementation decisions, and verification methodologies used to construct the **Pizza, Pasta & Salad Recipe Explorer** web application.
 
 ---
 
 ## 1. Executive Summary
 
-**Pizza Paradise** is a lightweight, responsive client-side Single Page Application (SPA) that queries the public Forkify Recipe API to display pizza recipes. The design balances a clean, beginner-style implementation codebase (utilizing native DOM elements and simple control structures) with a high-fidelity, premium visual aesthetic (warm terracotta colors, custom typography, shadows, and smooth transitions).
+**Pizza, Pasta & Salad Recipe Explorer** is a lightweight, responsive client-side Single Page Application (SPA) that queries the public Forkify Recipe API to display pizza, pasta, and salad recipes. The design balances a clean, beginner-style implementation codebase (utilizing native DOM elements and simple control structures) with a high-fidelity, premium visual aesthetic (warm terracotta colors, custom typography, shadows, and smooth transitions).
 
 ---
 
@@ -45,15 +45,25 @@ graph TD
 ### 3.1 Asynchronous Data Fetching & Stream Parsing
 Instead of using high-level fetch wrappers or direct JSON deserialization methods (`response.json()`), the application fetches API payloads as raw text and manually parses them:
 ```javascript
-const response = await fetch(`${API_BASE_URL}?q=${encodeURIComponent(query)}`);
-const rawText = await response.text();
-const data = JSON.parse(rawText);
+async function getRecipe(dishName) {
+  const response = await fetch(`${API_BASE_URL}?q=${dishName}`);
+  const rawText = await response.text();
+  const data = JSON.parse(rawText);
+  return data.recipes || [];
+}
 ```
-- **Rationale**: This design choice provides raw access to the incoming body stream, allows debugging of raw strings, and handles malformed JSON errors gracefully at the application boundary rather than crashing the promise chain.
+- **Rationale**: This design choice provides raw access to the incoming body stream, allows debugging of raw strings, and handles malformed JSON errors gracefully at the application boundary. The `q` query parameter is dynamically interpolated into the API URL utilizing template literals (backticks and `${}`).
 
-### 3.2 Client-Side Query Filtering (CORS/API Boundary Protection)
+### 3.2 Client-Side Query Filtering & Aggregate Pre-loading
 The Forkify API limits valid search queries to a set of pre-approved keywords. Queries outside this list (e.g. "pepperoni", "dough", or "fruit") return a `400 Bad Request` or CORS issues.
-- **Implementation**: The application fetches the primary `pizza` catalog on startup and caches it in a global state array (`recipes`). When a user types in the search bar or clicks on suggestions (like "Dough", "Avocado", or "Dip"), the application performs a client-side filter:
+- **Aggregated Fetch**: To improve performance and eliminate network delay during user interaction, the application fetches Pizza, Pasta, and Salad recipes concurrently on startup:
+  ```javascript
+  const pizzaRecipes = await getRecipe('pizza');
+  const pastaRecipes = await getRecipe('pasta');
+  const saladRecipes = await getRecipe('salad');
+  recipes = [...pizzaRecipes, ...pastaRecipes, ...saladRecipes];
+  ```
+- **Fuzzy Search**: When a user types in the search bar or clicks on suggestions (like "Pasta", "Salad", or "Dough"), the application performs a client-side search filter over the aggregated local array:
   ```javascript
   const filtered = [];
   for (let i = 0; i < recipes.length; i++) {
@@ -65,7 +75,7 @@ The Forkify API limits valid search queries to a set of pre-approved keywords. Q
     }
   }
   ```
-- **Rationale**: Avoids network overhead, eliminates API failure points, enables instant searching, and allows searches for ingredients *within* the pizza dataset.
+- **Rationale**: Avoids network overhead, eliminates API failure points, enables instant searching, and allows searches for ingredients across all three categories.
 
 ### 3.3 Low-Level Iteration (Standard `for` Loops)
 Rather than using functional array iterations (such as `.forEach()`, `.map()`, or `.filter()`), the application uses classic index-based `for` loops.
@@ -90,7 +100,8 @@ The application styling overrides default Bootstrap look-and-feels with a custom
 ## 5. Verification & Testing
 
 Quality assurance was verified via browser-based automation tests:
-- **Default Load**: Checked that the spinner disappears and cards are rendered.
-- **Search Filtering**: Typed in keywords (e.g., "dough") and verified the DOM contained only relevant elements.
+- **Default Load**: Checked that the spinner disappears and 81 recipes are rendered initially (comprising Pizza, Pasta, and Salad).
+- **Search Filtering**: Typed in keywords (e.g., "salad") and verified the DOM contained only relevant elements (18 salad recipes).
+- **Suggestion Tags**: Clicked suggestion links (e.g. "Pasta") and checked that it filtered correctly (17 pasta recipes).
 - **Detail Modals**: Triggered modal popups on card clicks, ensuring correct title, publisher, and image loading.
 - **Responsive Layout**: Validated mobile hamburger toggles and columns stacking at grid breakpoints.

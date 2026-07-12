@@ -42,8 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize Bootstrap modal instance
   bootstrapModal = new bootstrap.Modal(document.getElementById('recipeDetailModal'));
   
-  // Load default pizza recipes
-  fetchRecipes(DEFAULT_QUERY);
+  // Load default pizza, pasta, and salad recipes
+  fetchRecipes();
 
   // Setup Event Listeners
   setupEventListeners();
@@ -84,40 +84,41 @@ function setupEventListeners() {
 
   // Retry fetching button
   retryBtn.addEventListener('click', () => {
-    fetchRecipes(DEFAULT_QUERY);
+    fetchRecipes();
   });
 }
 
 /**
- * Fetches recipes from the Forkify API on application load.
- * @param {string} query Search query term (default: 'pizza')
+ * Single function to fetch recipes for a given dish name using fetch, async/await, and template literals (backticks/$)
+ * @param {string} dishName The name of the dish (e.g. 'pizza', 'pasta', 'salad')
  */
-async function fetchRecipes(query) {
+async function getRecipe(dishName) {
+  const response = await fetch(`${API_BASE_URL}?q=${dishName}`);
+  const rawText = await response.text();
+  const data = JSON.parse(rawText);
+  return data.recipes || [];
+}
+
+/**
+ * Fetches and aggregates recipes for Pizza, Pasta, and Salad on application load.
+ */
+async function fetchRecipes() {
   showLoading();
   hideError();
   hideNoResults();
   hideGrid();
 
   try {
-    const response = await fetch(`${API_BASE_URL}?q=${encodeURIComponent(query)}`);
+    // Call the single getRecipe function for pizza, pasta, and salad to load all of them
+    const pizzaRecipes = await getRecipe('pizza');
+    const pastaRecipes = await getRecipe('pasta');
+    const saladRecipes = await getRecipe('salad');
     
-    if (!response.ok) {
-      throw new Error(`Oven refused to cook (Status Code: ${response.status})`);
-    }
-
-    // Retrieve response as raw text and parse it manually using JSON.parse
-    const rawText = await response.text();
-    const data = JSON.parse(rawText);
+    // Combine all 3 recipe arrays
+    recipes = [...pizzaRecipes, ...pastaRecipes, ...saladRecipes];
     
-    if (!data.recipes || data.recipes.length === 0) {
-      recipes = [];
-      showError('The Forkify server did not return any pizza recipes.');
-      updateRecipeCount(0);
-    } else {
-      recipes = data.recipes;
-      // Filter the newly loaded recipes using the current search field value
-      filterRecipes(searchInput.value.trim());
-    }
+    // Filter and render the initial recipes list
+    filterRecipes(searchInput.value.trim());
   } catch (error) {
     console.error('Error fetching recipes:', error);
     showError(error.message || 'Failed to connect to the Forkify server. Please try checking your internet connection.');
