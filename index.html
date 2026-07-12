@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Paradise | Premium Pizza Recipes</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg sticky-top navbar-custom">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="#">
+        <i class="bi bi-pie-chart-fill pizza-icon-logo me-2"></i>
+        <span>Pizza<span class="text-accent">Paradise</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="#hero">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#recipes-section">Explore Recipes</a>
+          </li>
+          <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+            <a class="btn btn-order-pizza" href="#recipes-section">
+              <i class="bi bi-lightning-charge-fill me-1"></i> Start Cooking
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="hero" class="hero-section d-flex align-items-center text-center">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <div class="badge-accent mb-3">Artisanal Pizza Collection</div>
+      <h1 class="hero-title mb-3">Craving the Perfect Slice?</h1>
+      <p class="hero-subtitle mb-4">Discover, search, and cook gourmet pizza recipes compiled from the web's best culinary publishers.</p>
+      
+      <!-- Search Input Container -->
+      <div class="search-box-wrapper mx-auto">
+        <div class="input-group search-input-group">
+          <span class="input-group-text search-icon-btn"><i class="bi bi-search"></i></span>
+          <input type="text" id="recipe-search-input" class="form-control form-control-lg search-input" placeholder="Search pizza recipes (e.g. Pepperoni, Veggie, Dough)...">
+          <button class="btn btn-search-submit" type="button" id="search-btn">Find Recipes</button>
+        </div>
+        <div class="search-helper-text mt-2 text-start px-2">
+          <span>Try: </span>
+          <a href="#" class="suggested-search" data-query="dough">Dough</a>, 
+          <a href="#" class="suggested-search" data-query="fruit">Fruit Pizza</a>, 
+          <a href="#" class="suggested-search" data-query="dip">Pizza Dip</a>, 
+          <a href="#" class="suggested-search" data-query="avocado">Avocado</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Recipes Section -->
+  <section id="recipes-section" class="recipes-container py-5">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="section-title">Fresh Pizza Discoveries</h2>
+          <p class="section-subtitle text-muted">Showing gourmet pizza recipes ordered by popularity</p>
+        </div>
+        <!-- Status indicator / recipe count -->
+        <div class="recipe-status-pill mb-3 mb-sm-0">
+          <span id="recipe-count-badge" class="badge bg-custom-accent py-2 px-3 rounded-pill">0 Recipes Available</span>
+        </div>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div id="loading-spinner" class="text-center py-5">
+        <div class="spinner-border text-accent-color" role="status" style="width: 3rem; height: 3rem;">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted fw-medium animate-pulse">Kneading the dough, warming up the oven...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="error-alert" class="alert alert-danger-custom d-none text-center p-5 rounded-4 shadow-sm mx-auto" style="max-width: 600px;">
+        <i class="bi bi-exclamation-triangle-fill fs-1 text-danger mb-3 d-block"></i>
+        <h4 class="alert-heading font-serif">Oven Error!</h4>
+        <p id="error-message" class="mb-4">We encountered an issue fetching the pizza list. Please try checking your internet connection.</p>
+        <button id="retry-btn" class="btn btn-outline-danger px-4 rounded-pill">
+          <i class="bi bi-arrow-clockwise me-1"></i> Retry Fetching
+        </button>
+      </div>
+
+      <!-- Recipes Grid -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 d-none" id="recipe-grid">
+        <!-- Javascript will inject cards here -->
+      </div>
+
+      <!-- No Results State -->
+      <div id="no-results" class="text-center py-5 d-none">
+        <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+        <h4 class="font-serif">No Pizza Matches Found</h4>
+        <p class="text-muted">We couldn't find recipes matching "<span id="searched-term"></span>". Try searching for something else.</p>
+        <button id="reset-search-btn" class="btn btn-custom-accent rounded-pill px-4 mt-2">Show All Pizzas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recipe Details Modal -->
+  <div class="modal fade" id="recipeDetailModal" tabindex="-1" aria-labelledby="recipeDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content overflow-hidden rounded-4 border-0 shadow-lg">
+        <div class="modal-header-image-container position-relative">
+          <img id="modal-recipe-image" src="" alt="Recipe Image" class="modal-recipe-hero-img">
+          <div class="modal-image-gradient"></div>
+          <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+          <div class="modal-badge-publisher" id="modal-recipe-publisher-badge">Publisher</div>
+        </div>
+        <div class="modal-body p-4 p-md-5">
+          <div class="d-flex align-items-center mb-2">
+            <span class="social-rank-pill">
+              <i class="bi bi-star-fill text-warning me-1"></i>
+              Social Rank: <span id="modal-recipe-rank">0</span>/100
+            </span>
+          </div>
+          <h2 class="modal-title font-serif mb-3" id="recipeDetailModalLabel">Recipe Title</h2>
+          
+          <div class="divider mb-4"></div>
+          
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <h5 class="info-title"><i class="bi bi-person-check-fill text-accent me-2"></i>Curated By</h5>
+              <p class="info-content" id="modal-recipe-publisher">Publisher Name</p>
+              <a href="#" id="modal-recipe-publisher-url" target="_blank" class="link-custom">
+                Visit Publisher Website <i class="bi bi-box-arrow-up-right ms-1"></i>
+              </a>
+            </div>
+            <div class="col-md-6">
+              <h5 class="info-title"><i class="bi bi-hash text-accent me-2"></i>Recipe ID</h5>
+              <p class="info-content" id="modal-recipe-id">00000</p>
+            </div>
+          </div>
+
+          <div class="alert alert-recipe-tip p-3 rounded-3 d-flex align-items-start">
+            <i class="bi bi-info-circle-fill fs-5 text-accent me-3 mt-1"></i>
+            <div>
+              <strong class="d-block mb-1">Looking for ingredients & instructions?</strong>
+              Forkify recipe instructions are hosted directly by the publisher to support their craft. Click below to view the full cooking guide!
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light p-4 border-0 d-flex justify-content-between">
+          <button type="button" class="btn btn-secondary-custom rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+          <a href="#" id="modal-recipe-source-url" target="_blank" class="btn btn-custom-accent rounded-pill px-4 d-flex align-items-center">
+            View Cooking Guide <i class="bi bi-chevron-right ms-2"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer py-5 mt-5">
+    <div class="container text-center">
+      <div class="footer-logo mb-3">
+        <i class="bi bi-pie-chart-fill pizza-icon-logo-footer me-2"></i>
+        <span class="fs-4 fw-bold">Pizza<span class="text-accent">Paradise</span></span>
+      </div>
+      <p class="footer-text mb-4">Serving delicious pizza recipe discoveries daily. Built using Bootstrap & custom styles.</p>
+      <div class="footer-links mb-4">
+        <a href="#hero">Back to Top</a>
+        <span class="mx-2">•</span>
+        <a href="#recipes-section">All Recipes</a>
+        <span class="mx-2">•</span>
+        <a href="https://forkify-api.herokuapp.com" target="_blank">Forkify API</a>
+      </div>
+      <p class="text-muted small mb-0">&copy; 2026 Pizza Paradise. Curated with love (and extra cheese).</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle with Popper JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
